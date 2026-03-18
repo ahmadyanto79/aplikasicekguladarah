@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToBlUt Blood Tracker v1</title>
+    <style>
+        :root {
+            --bg: #0d0d0d;
+            --container: #1a1a1a;
+            --accent: #ff0055;
+            --text: #e0e0e0;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: var(--container);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.2);
+            width: 350px;
+            border: 1px solid #333;
+        }
+        h2 { color: var(--accent); text-align: center; margin-top: 0; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 0.9em; }
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #262626;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background: #cc0044; transform: scale(1.02); }
+        .footer { font-size: 10px; text-align: center; margin-top: 15px; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🩸 Catatan Nengsih Gula Darah</h2>
+    <div class="input-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="nama" placeholder="Siapa nama lu?">
+    </div>
+    <div class="input-group">
+        <label>Gula Darah (mg/dL)</label>
+        <input type="number" id="gula" placeholder="Input angka doang">
+    </div>
+    <div class="input-group">
+        <label>Tanggal & Waktu</label>
+        <input type="datetime-local" id="waktu">
+    </div>
+    <button onclick="simpanData()">SIMPAN KE FOLDER</button>
+    <div class="footer">Copyright - 2026</div>
+</div>
+
+<script>
+    // Set default waktu ke sekarang
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('waktu').value = now.toISOString().slice(0,16);
+
+    async function simpanData() {
+        const nama = document.getElementById('nama').value;
+        const gula = document.getElementById('gula').value;
+        const waktu = document.getElementById('waktu').value;
+
+        if(!nama || !gula || !waktu) {
+            alert("Isi dulu semua, tolol! Jangan ada yang kosong.");
+            return;
+        }
+
+        const konten = `--- LAPORAN GULA DARAH ---\nNama: ${nama}\nGula Darah: ${gula} mg/dL\nWaktu: ${waktu}\n--------------------------\n\n`;
+
+        try {
+            // Gunakan API buat pilih folder/file secara manual
+            const handle = await window.showSaveFilePicker({
+                suggestedName: `Catatan_Gula_${nama.replace(/\s+/g, '_')}.txt`,
+                types: [{
+                    description: 'Text File',
+                    accept: {'text/plain': ['.txt']},
+                }],
+            });
+
+            const writable = await handle.createWritable();
+            await writable.write(konten);
+            await writable.close();
+
+            alert("BERHASIL! Data udah masuk ke folder pilihan lu, Boss.");
+        } catch (err) {
+            console.error(err);
+            // Fallback kalau browser gak support File System API (browser lama/beberapa mobile)
+            const blob = new Blob([konten], { type: "text/plain" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `Catatan_Gula_${nama}.txt`;
+            a.click();
+        }
+    }
+</script>
+
+</body>
+</html>
